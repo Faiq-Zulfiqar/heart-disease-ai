@@ -1,0 +1,7 @@
+# Trained models are recreated with `python train.py`
+models/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
