@@ -10,7 +10,7 @@ This project predicts whether a patient has heart disease from routine clinical 
 |---|---|---|
 | Areeba Saleem | 70149405 | areebasaleem11 |
 | Hassaan Rauf | 70149377 | hrauf297-cell |
-| Faiq Zulfiqar | 70149233 | Faiq-Zulfiqar |
+| Muhammad Faiq | 70149233 | Faiq-Zulfiqar |
 | Aniq Irfan | 70149244 | Aniq224 |
 
 ## Dataset
