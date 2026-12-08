@@ -38,6 +38,8 @@ The data is real, public and anonymised.
 | `app.py` | Web demo (Streamlit) |
 | `heart_disease_uci.csv` | Dataset |
 | `requirements.txt` / `environment.yml` | Required libraries (pip / Conda) |
+| `Heart_Disease_Final_Report.pdf` | Final project report |
+| `part5_deployment_monitoring.md` | Note on how the model would be deployed and monitored |
 
 ## How to Run
 
@@ -45,8 +47,8 @@ The data is real, public and anonymised.
 
 With pip (Python 3.10 or newer):
 ```bash
-git clone https://github.com/hrauf297-cell/heart-disease-prediction-ai.git
-cd heart-disease-prediction-ai
+git clone https://github.com/Faiq-Zulfiqar/heart-disease-ai.git
+cd heart-disease-ai
 pip install -r requirements.txt
 ```
 
@@ -124,7 +126,7 @@ Open `heart_disease_detection.ipynb` in Jupyter or Google Colab (upload `heart_d
 | Random Forest (tuned) | 0.804 | 0.829 | 0.904 |
 | AdaBoost (tuned) | 0.815 | 0.837 | 0.901 |
 | Logistic Regression (tuned) | 0.799 | 0.825 | 0.901 |
-| MLP (Keras) | 0.810 | 0.834 | 0.909 |
+| MLP (Keras) | 0.826 | 0.849 | 0.896 |
 
 The four tuned models are within 0.003 cross-validated ROC-AUC of each other, so their differences are smaller than the fold-to-fold variation. The best model, XGBoost, found 91 of 102 diseased patients and missed 11. The most important predictors were chest pain type, exercise-induced angina, ST depression, maximum heart rate and age.
 
