@@ -31,7 +31,7 @@ The data is real, public and anonymised.
 
 | File | Description |
 |---|---|
-| `heart_disease_detection.ipynb` | Main notebook: data preparation, models, tuning, evaluation, neural network, fairness, threshold analysis |
+| `heart_disease_detection.ipynb` | Main notebook: data preparation, models, tuning, evaluation, fairness check, threshold analysis |
 | `heart_model.py` | Shared code: data loading, leakage-free pipeline, model settings, input validation |
 | `train.py` | Trains one model, evaluates it on the test set and saves it to `models/` |
 | `predict.py` | Command line demo for one patient |
@@ -115,7 +115,7 @@ Open `heart_disease_detection.ipynb` in Jupyter or Google Colab (upload `heart_d
 4. **Split:** 80/20 stratified train/test (736 / 184 patients). The test set is used only for final evaluation.
 5. **Models:** Gaussian Naive Bayes, Decision Tree, Random Forest, AdaBoost, XGBoost, and Logistic Regression with Ridge, Lasso and Elastic Net penalties.
 6. **Tuning:** grid search (Random Forest, AdaBoost, Logistic Regression) and random search with 50 trials (XGBoost), using 5-fold stratified cross-validation and ROC-AUC.
-7. **Neural network and unsupervised learning:** a Keras MLP (dropout, L2 regularization, early stopping), PCA and k-means clustering, permutation importance, and a fairness check by sex.
+7. **Fairness check:** the tuned XGBoost's recall and false positive rate compared for men and women on the test set.
 8. **Threshold and uncertainty:** missed patients vs false alarms at thresholds 0.2 to 0.7, and bootstrap 95% intervals for test ROC-AUC.
 
 ## Results (held-out test set, 184 patients)
@@ -126,7 +126,6 @@ Open `heart_disease_detection.ipynb` in Jupyter or Google Colab (upload `heart_d
 | Random Forest (tuned) | 0.804 | 0.829 | 0.904 |
 | AdaBoost (tuned) | 0.815 | 0.837 | 0.901 |
 | Logistic Regression (tuned) | 0.799 | 0.825 | 0.901 |
-| MLP (Keras) | 0.826 | 0.849 | 0.896 |
 
 The four tuned models are within 0.003 cross-validated ROC-AUC of each other, so their differences are smaller than the fold-to-fold variation. The best model, XGBoost, found 91 of 102 diseased patients and missed 11. The most important predictors were chest pain type, exercise-induced angina, ST depression, maximum heart rate and age.
 
@@ -140,7 +139,7 @@ This model is a student project and **must not be used to diagnose patients**.
 - The data comes from four hospitals in the US and Europe, collected in the 1980s. It may not represent patients in Pakistan or today's patients.
 
 **Failure cases**
-- The model misses some diseased patients (11 of 102 at threshold 0.5). Lowering the threshold reduces misses but raises false alarms (see notebook Section 5).
+- The model misses some diseased patients (11 of 102 at threshold 0.5). Lowering the threshold reduces misses but raises false alarms (see notebook Section 4.2).
 - `thal` and `slope` were missing for many patients and were imputed, so predictions that rely on them are less reliable.
 - Patients outside the training range (for example older than 77) get a prediction, but the model has never seen such patients; the demo warns about this.
 
@@ -155,7 +154,7 @@ This model is a student project and **must not be used to diagnose patients**.
 
 ## AI Assistance Disclosure
 
-We used **Claude (Anthropic)** as an AI assistant for coding help, including the demo scripts (`heart_model.py`, `train.py`, `predict.py`, `app.py`) and the notebook Section 5 code. Every member has reviewed this code and is able to explain it.
+We used **Claude (Anthropic)** as an AI assistant for coding help, including the demo scripts (`heart_model.py`, `train.py`, `predict.py`, `app.py`) and the notebook's threshold and bootstrap code (Sections 4.2 and 4.3). Every member has reviewed this code and is able to explain it.
 
 The report text was written entirely by the group members, without AI writing tools.
 
@@ -165,6 +164,5 @@ The report text was written entirely by the group members, without AI writing to
 - Sony, R. UCI Heart Disease Data. Kaggle. https://www.kaggle.com/datasets/redwankarimsony/heart-disease-data
 - scikit-learn: https://scikit-learn.org
 - XGBoost: https://xgboost.readthedocs.io
-- TensorFlow / Keras: https://www.tensorflow.org
 - Streamlit: https://streamlit.io
 - pandas, NumPy, Matplotlib, Seaborn, joblib
