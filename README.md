@@ -1,9 +1,11 @@
 # Heart Disease Prediction from Clinical Measurements
 
-**Course:** CS-13410 Introduction to Machine Learning, Semester Project
+**Course:** Artificial Intelligence, Group Project (Category A: Machine Learning)
+**Instructors:** Asif Ahsan, M. Ahsan Shakeel
 **University:** The University of Lahore
 
-This project predicts whether a patient has heart disease from routine clinical measurements (age, chest pain type, blood pressure, cholesterol, exercise test results and so on). It is a binary classification task.
+This project predicts whether a patient has heart disease from routine clinical measurements (age, chest pain type, blood pressure, cholesterol, exercise test results and so on). It is a binary classification task. The model is meant as **decision support for a doctor**, for example to flag patients who should get further tests. It is not a diagnosis tool.
+
 ## Group Members
 
 | Name | SAP ID | GitHub username |
@@ -23,58 +25,96 @@ This project predicts whether a patient has heart disease from routine clinical 
 - **Target:** `num` (0 to 4) converted to a binary `target` (0 = no disease, 1 = disease)
 - **Class balance:** about 55% disease, 45% no disease
 
-The data is public and anonymised.
+The data is real, public and anonymised.
 
 ## Repository Contents
 
 | File | Description |
 |---|---|
-| `heart_disease_detection.ipynb` | Main notebook: data preparation, models, tuning and evaluation |
+| `heart_disease_detection.ipynb` | Main notebook: data preparation, models, tuning, evaluation, neural network, fairness, threshold analysis |
+| `heart_model.py` | Shared code: data loading, leakage-free pipeline, model settings, input validation |
+| `train.py` | Trains one model, evaluates it on the test set and saves it to `models/` |
+| `predict.py` | Command line demo for one patient |
+| `app.py` | Web demo (Streamlit) |
 | `heart_disease_uci.csv` | Dataset |
-| `environment.yml` | Conda environment with all required libraries |
-| `Project_Proposal_Part1.pdf` | One-page project proposal |
-| `Gini Impurity (heart disease).pdf` | Hand-worked Gini split calculation |
-| `Mid_Semester_Progress_Report.pdf` | Mid-semester progress report |
+| `requirements.txt` / `environment.yml` | Required libraries (pip / Conda) |
 
 ## How to Run
 
-### Option A: Google Colab (easiest, no installation)
+### 1. Set up the environment
 
-1. Open https://colab.research.google.com and choose **File > Upload notebook**. Upload `heart_disease_detection.ipynb`.
-2. Click the **Files** icon on the left and upload `heart_disease_uci.csv` into the same folder as the notebook (the default `/content` folder).
-3. Choose **Runtime > Run all**.
+With pip (Python 3.10 or newer):
+```bash
+git clone https://github.com/hrauf297-cell/heart-disease-prediction-ai.git
+cd heart-disease-prediction-ai
+pip install -r requirements.txt
+```
 
-All required libraries (pandas, scikit-learn, XGBoost, seaborn) are already installed in Colab. Colab may use a newer scikit-learn version than the one we tested, so the metrics can differ slightly from the table below. Uploaded files are deleted when the Colab session ends, so upload the CSV again in a new session.
+Or with Conda:
+```bash
+conda env create -f environment.yml
+conda activate heart-disease-ai
+```
 
-### Option B: Local machine (Conda)
+### 2. Train the model
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Faiq-Zulfiqar/heart-disease-prediction-ml.git
-   cd heart-disease-prediction-ml
-   ```
-2. Create and activate the environment:
-   ```bash
-   conda env create -f environment.yml
-   conda activate heart-disease-ml
-   ```
-3. Start Jupyter and open the notebook:
-   ```bash
-   jupyter notebook heart_disease_detection.ipynb
-   ```
-4. Choose **Kernel > Restart & Run All**. Keep `heart_disease_uci.csv` in the same folder as the notebook.
+```bash
+python train.py
+```
 
-The notebook was checked with Python 3.11 and scikit-learn 1.6.1 and runs from top to bottom without errors. The grid and random searches take a few minutes.
+This trains the tuned XGBoost (best parameters from the notebook), prints 5-fold cross-validation and test results, a threshold table and results by sex, and saves the model to `models/heart_model.joblib`. It takes a few seconds.
+
+Other options:
+```bash
+python train.py --model logreg                 # Elastic Net logistic regression
+python train.py --model random_forest
+python train.py --param max_depth=4            # change any model parameter
+python train.py --threshold 0.3                # flag patients above 30% risk
+```
+
+### 3. Run the demo
+
+Command line:
+```bash
+python predict.py --example                    # sample patient
+python predict.py --interactive                # type the values one by one
+python predict.py --age 63 --sex Male --cp "typical angina" --trestbps 145 --chol 233 \
+    --fbs true --restecg "lv hypertrophy" --thalch 150 --exang false --oldpeak 2.3 \
+    --slope downsloping --thal "fixed defect"
+```
+
+Web app:
+```bash
+streamlit run app.py
+```
+
+### Edge cases handled by the demo
+
+| Input | What happens |
+|---|---|
+| Missing required value (`age`, `sex`, `cp`) | No prediction, error message |
+| Missing optional value | Filled by the pipeline's imputer, with a warning |
+| More than 4 values missing | Prediction with an extra warning |
+| Text where a number is expected, unknown category | No prediction, error lists the allowed values |
+| Impossible value (e.g. cholesterol 5000, age 150) | No prediction, error message |
+| Cholesterol or blood pressure = 0 | Treated as "not measured", the same rule as in training |
+| Possible but unusual value (e.g. age 85) | Prediction, with a warning that it is outside the training data range |
+| Model file not found | Clear message to run `train.py` first |
+
+### 4. Run the notebook
+
+Open `heart_disease_detection.ipynb` in Jupyter or Google Colab (upload `heart_disease_uci.csv` next to it) and choose **Run all**. The grid and random searches take a few minutes. The notebook was checked with Python 3.11 and scikit-learn 1.6.1; other versions can give slightly different numbers.
 
 ## Method Summary
 
-1. **Problem framing:** binary classification, success metrics are F1-score and ROC-AUC (a missed patient costs more than a false alarm).
+1. **Problem framing:** binary classification; success metrics are F1-score, recall and ROC-AUC (a missed patient costs more than a false alarm).
 2. **Preprocessing:** `id` and `ca` (66% missing) dropped. Impossible zeros in cholesterol and blood pressure treated as missing. Median/most-frequent imputation, `RobustScaler` and one-hot encoding, all inside a scikit-learn `Pipeline` and `ColumnTransformer` fitted on training data only (no leakage).
 3. **Feature work:** new feature `hr_pct` = max heart rate / (220 - age). The hospital column `dataset` was dropped so the model learns the disease, not the hospital.
 4. **Split:** 80/20 stratified train/test (736 / 184 patients). The test set is used only for final evaluation.
 5. **Models:** Gaussian Naive Bayes, Decision Tree, Random Forest, AdaBoost, XGBoost, and Logistic Regression with Ridge, Lasso and Elastic Net penalties.
 6. **Tuning:** grid search (Random Forest, AdaBoost, Logistic Regression) and random search with 50 trials (XGBoost), using 5-fold stratified cross-validation and ROC-AUC.
-7. **Neural network and unsupervised learning (Part 4):** a Keras MLP (dropout, L2 regularization, early stopping), PCA and k-means clustering, permutation importance, and a fairness check by sex.
+7. **Neural network and unsupervised learning:** a Keras MLP (dropout, L2 regularization, early stopping), PCA and k-means clustering, permutation importance, and a fairness check by sex.
+8. **Threshold and uncertainty:** missed patients vs false alarms at thresholds 0.2 to 0.7, and bootstrap 95% intervals for test ROC-AUC.
 
 ## Results (held-out test set, 184 patients)
 
@@ -84,27 +124,38 @@ The notebook was checked with Python 3.11 and scikit-learn 1.6.1 and runs from t
 | Random Forest (tuned) | 0.804 | 0.829 | 0.904 |
 | AdaBoost (tuned) | 0.815 | 0.837 | 0.901 |
 | Logistic Regression (tuned) | 0.799 | 0.825 | 0.901 |
-| MLP (Keras, Part 4) | 0.810 | 0.834 | 0.909 |
+| MLP (Keras) | 0.810 | 0.834 | 0.909 |
 
 The four tuned models are within 0.003 cross-validated ROC-AUC of each other, so their differences are smaller than the fold-to-fold variation. The best model, XGBoost, found 91 of 102 diseased patients and missed 11. The most important predictors were chest pain type, exercise-induced angina, ST depression, maximum heart rate and age.
 
-In Part 4, the neural network reached almost the same result as XGBoost (ROC-AUC 0.909 vs 0.913), so it gave no real improvement on this small dataset. PCA and k-means (k=2) showed that patients form a continuous spectrum rather than two clear groups, although about 77% of patients fell into the "right" cluster without using the labels. Permutation importance ranked chest pain type, ST depression, sex, exercise-induced angina and `thal` highest.
-
-## Limitations and Responsible Use
+## Limitations and Responsible AI
 
 This model is a student project and **must not be used to diagnose patients**.
 
-- **Small dataset:** only 920 patients, so results can change with a different split.
-- **Bias:** the model uses `sex` and the data comes from four hospitals, so it may not work equally well for other groups or populations.
-- **Missing data:** `thal` and `slope` had many missing values that were imputed.
-- **Failure cases:** the model misses some diseased patients (11 of 102 on the test set).
-- **Fairness by sex:** the data is 78% male, and the disease rate differs strongly (63% in men, 26% in women). On the test set, XGBoost falsely flagged 38% of healthy men but only 1 of 27 healthy women. The female results rest on only 35 patients (8 diseased), so they are very uncertain.
+**Bias and fairness**
+- The data is 78% male, and the disease rate differs strongly (63% in men, 26% in women). The model uses `sex` as one of its strongest features.
+- On the test set, XGBoost falsely flagged 38% of healthy men but only 1 of 27 healthy women. The female results rest on only 35 patients (8 diseased), so they are very uncertain.
+- The data comes from four hospitals in the US and Europe, collected in the 1980s. It may not represent patients in Pakistan or today's patients.
+
+**Failure cases**
+- The model misses some diseased patients (11 of 102 at threshold 0.5). Lowering the threshold reduces misses but raises false alarms (see notebook Section 5).
+- `thal` and `slope` were missing for many patients and were imputed, so predictions that rely on them are less reliable.
+- Patients outside the training range (for example older than 77) get a prediction, but the model has never seen such patients; the demo warns about this.
+
+**Privacy**
+- The dataset is public and anonymised. In real use, patient data is sensitive health information: inputs must not be stored with names or ID numbers, access must be limited, and the hospital's data protection rules apply.
+- The demo runs locally and does not save or send any patient input.
+
+**Misuse**
+- The output must not be used to deny treatment, insurance or employment, and must not replace a doctor's assessment.
+- A "low risk" result can give false reassurance to a patient who actually has symptoms.
+- Using the tool on a different population without re-validating it could lead to wrong decisions.
 
 ## AI Assistance Disclosure
 
-We used **Claude (Anthropic)** as an AI assistant for coding help while building this project. The rest of the project work was done by the group members. Every member has reviewed the code and is able to explain it.
+We used **Claude (Anthropic)** as an AI assistant for coding help, including the demo scripts (`heart_model.py`, `train.py`, `predict.py`, `app.py`) and the notebook Section 5 code. Every member has reviewed this code and is able to explain it.
 
-The report text was written entirely by the group members.
+The report text was written entirely by the group members, without AI writing tools.
 
 ## References
 
@@ -112,4 +163,6 @@ The report text was written entirely by the group members.
 - Sony, R. UCI Heart Disease Data. Kaggle. https://www.kaggle.com/datasets/redwankarimsony/heart-disease-data
 - scikit-learn: https://scikit-learn.org
 - XGBoost: https://xgboost.readthedocs.io
-- pandas, NumPy, Matplotlib, Seaborn
+- TensorFlow / Keras: https://www.tensorflow.org
+- Streamlit: https://streamlit.io
+- pandas, NumPy, Matplotlib, Seaborn, joblib
