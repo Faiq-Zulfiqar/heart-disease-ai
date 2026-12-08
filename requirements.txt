@@ -1,0 +1,12 @@
+pandas
+numpy
+scipy
+scikit-learn
+xgboost
+joblib
+matplotlib
+seaborn
+streamlit
+# Notebook Part 4 (neural network) and Jupyter
+tensorflow
+jupyter
