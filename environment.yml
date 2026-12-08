@@ -1,11 +1,11 @@
-name: heart-disease-ml
+name: heart-disease-ai
 channels:
   - conda-forge
   - defaults
 dependencies:
   - python=3.11
 
-  # Core Data & Scientific Computing
+  # Core data & scientific computing
   - pandas
   - numpy
   - scipy
@@ -14,26 +14,18 @@ dependencies:
   - matplotlib
   - seaborn
 
-  # Machine Learning (Parts 1-3)
+  # Machine learning (notebook Sections 1-3, demo)
   - scikit-learn
   - xgboost
-  - lightgbm
+  - joblib
 
-  # Deep Learning (Part 4)
+  # Neural network (notebook Section 4)
   - tensorflow
-  - keras
 
-  # Model Interpretability & Fairness (Part 4)
-  - shap
+  # Demo web app
+  - streamlit
 
-  # Jupyter Notebooks
+  # Jupyter notebooks
   - jupyter
   - notebook
   - ipykernel
-
-  # Utilities
-  - pip
-
-  - pip:
-    # Fairness toolkit (Part 4)
-    - fairlearn
