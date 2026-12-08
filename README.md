@@ -1,6 +1,6 @@
 # Heart Disease Prediction from Clinical Measurements
 
-**Course:** Artificial Intelligence, Group Project (Category A: Machine Learning)
+**Course:** CS-13410 Introduction to Machine Learning, Semester Project
 **University:** The University of Lahore
 
 This project predicts whether a patient has heart disease from routine clinical measurements (age, chest pain type, blood pressure, cholesterol, exercise test results and so on). It is a binary classification task.
@@ -74,17 +74,21 @@ The notebook was checked with Python 3.11 and scikit-learn 1.6.1 and runs from t
 4. **Split:** 80/20 stratified train/test (736 / 184 patients). The test set is used only for final evaluation.
 5. **Models:** Gaussian Naive Bayes, Decision Tree, Random Forest, AdaBoost, XGBoost, and Logistic Regression with Ridge, Lasso and Elastic Net penalties.
 6. **Tuning:** grid search (Random Forest, AdaBoost, Logistic Regression) and random search with 50 trials (XGBoost), using 5-fold stratified cross-validation and ROC-AUC.
+7. **Neural network and unsupervised learning (Part 4):** a Keras MLP (dropout, L2 regularization, early stopping), PCA and k-means clustering, permutation importance, and a fairness check by sex.
 
 ## Results (held-out test set, 184 patients)
 
-| Model (tuned) | Accuracy | F1 | ROC-AUC |
+| Model | Accuracy | F1 | ROC-AUC |
 |---|---|---|---|
-| XGBoost | 0.821 | 0.847 | 0.913 |
-| Random Forest | 0.804 | 0.829 | 0.904 |
-| AdaBoost | 0.815 | 0.837 | 0.901 |
-| Logistic Regression | 0.799 | 0.825 | 0.901 |
+| XGBoost (tuned) | 0.821 | 0.847 | 0.913 |
+| Random Forest (tuned) | 0.804 | 0.829 | 0.904 |
+| AdaBoost (tuned) | 0.815 | 0.837 | 0.901 |
+| Logistic Regression (tuned) | 0.799 | 0.825 | 0.901 |
+| MLP (Keras, Part 4) | 0.810 | 0.834 | 0.909 |
 
 The four tuned models are within 0.003 cross-validated ROC-AUC of each other, so their differences are smaller than the fold-to-fold variation. The best model, XGBoost, found 91 of 102 diseased patients and missed 11. The most important predictors were chest pain type, exercise-induced angina, ST depression, maximum heart rate and age.
+
+In Part 4, the neural network reached almost the same result as XGBoost (ROC-AUC 0.909 vs 0.913), so it gave no real improvement on this small dataset. PCA and k-means (k=2) showed that patients form a continuous spectrum rather than two clear groups, although about 77% of patients fell into the "right" cluster without using the labels. Permutation importance ranked chest pain type, ST depression, sex, exercise-induced angina and `thal` highest.
 
 ## Limitations and Responsible Use
 
@@ -94,6 +98,7 @@ This model is a student project and **must not be used to diagnose patients**.
 - **Bias:** the model uses `sex` and the data comes from four hospitals, so it may not work equally well for other groups or populations.
 - **Missing data:** `thal` and `slope` had many missing values that were imputed.
 - **Failure cases:** the model misses some diseased patients (11 of 102 on the test set).
+- **Fairness by sex:** the data is 78% male, and the disease rate differs strongly (63% in men, 26% in women). On the test set, XGBoost falsely flagged 38% of healthy men but only 1 of 27 healthy women. The female results rest on only 35 patients (8 diseased), so they are very uncertain.
 
 ## AI Assistance Disclosure
 
