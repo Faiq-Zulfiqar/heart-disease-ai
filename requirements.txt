@@ -7,6 +7,6 @@ joblib
 matplotlib
 seaborn
 streamlit
-# Notebook Part 4 (neural network) and Jupyter
+# Notebook Section 4 (neural network) and Jupyter
 tensorflow
 jupyter
